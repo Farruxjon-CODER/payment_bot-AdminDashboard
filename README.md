@@ -1,41 +1,94 @@
-# 🎓 Telegram Payment Bot — O'quv Markazi
+# 🎓 Tuition Payment Bot + Admin Dashboard
 
-Telegram bot for educational center tuition payments in Uzbekistan. Built with Node.js, TypeScript, Telegraf, PostgreSQL, and Prisma.
+A complete payment system for an educational center in Uzbekistan:
 
-## Features
+- **Telegram bot**: students identify themselves by phone number, see their courses and pay tuition with Telegram Payments (Payme / Click).
+- **Admin dashboard**: a Next.js web panel where staff manage students, groups and payments, track debtors and see revenue charts.
 
+Both apps share one PostgreSQL database through Prisma.
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Telegraf](https://img.shields.io/badge/Telegraf-26A5E4?logo=telegram&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+
+## ✨ Features
+
+### Telegram bot
 - 📱 Phone-based student identification
-- 📚 View enrolled courses, teachers, and schedules
+- 📚 View enrolled courses, teachers and schedules
 - 💳 Pay tuition via Telegram Payments (Payme / Click)
 - 🧾 Automatic digital receipts
-- 🔔 Real-time admin notifications
-- 📊 Daily/monthly revenue reports
+- 🔔 Real-time payment notifications to the admin
+- 📊 Daily and monthly revenue reports for the director
 
-## Prerequisites
+### Admin dashboard
+- 📈 Overview: monthly revenue, total debt, active groups, student count, revenue chart
+- 👥 Students: search, filter, create and edit student records
+- 📚 Courses and groups management
+- 💳 Payment history
+- 🔴 Top-debtor list
+- 🌗 Light / dark theme, global search
+- 📥 Student data import from Excel
 
-- **Node.js** 18+ 
-- **PostgreSQL** 14+
-- **Telegram Bot Token** (from [@BotFather](https://t.me/BotFather))
-- **Payment Provider Token** (from @BotFather → Payments → Connect Payme/Click)
+## 🧰 Tech stack
 
-## Quick Start
+| Part | Tools |
+|------|-------|
+| Bot | Node.js, TypeScript, Telegraf, Telegram Payments API |
+| Dashboard | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS 4, shadcn/ui, Recharts |
+| Database | PostgreSQL, Prisma ORM |
+| Data import | SheetJS (xlsx) |
 
-### 1. Install Dependencies
+## 📁 Project structure
+
+```
+payment_bot-AdminDashboard/
+├── src/                       # Telegram bot
+│   ├── bot/
+│   │   ├── handlers/          # start, payment, report handlers
+│   │   ├── keyboards/
+│   │   └── middlewares/       # session management
+│   ├── services/              # payment, student, notification logic
+│   ├── repositories/          # database access
+│   └── config/
+├── prisma/                    # schema, seed, Excel import
+├── admin-dashboard/           # Next.js admin panel
+│   ├── src/app/(dashboard)/   # overview, students, courses, payments, profile
+│   ├── src/app/login/
+│   └── prisma/
+└── .env.example
+```
+
+## 🚀 Getting started
+
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL 14+
+- Telegram bot token from [@BotFather](https://t.me/BotFather)
+- Payment provider token (@BotFather → Payments → Payme / Click)
+
+### 1. Telegram bot
 
 ```bash
 npm install
+cp .env.example .env          # fill in your values
+npx prisma generate
+npx prisma db push
+npm run db:seed               # sample data (or: npm run db:seed:excel)
+npm run dev
 ```
 
-### 2. Configure Environment
+Production:
 
 ```bash
-# Copy the example environment file
-cp .env.example .env
-
-# Edit .env with your actual values
+npm run build
+npm start
 ```
 
-Required environment variables:
 | Variable | Description |
 |----------|-------------|
 | `BOT_TOKEN` | Telegram Bot API token |
@@ -44,69 +97,34 @@ Required environment variables:
 | `ADMIN_CHAT_ID` | Admin's Telegram chat ID |
 | `DIRECTOR_CHAT_ID` | Director's chat ID (optional) |
 
-### 3. Setup Database
+### 2. Admin dashboard
 
 ```bash
-# Generate Prisma client
+cd admin-dashboard
+npm install
 npx prisma generate
-
-# Push schema to database (creates tables)
-npx prisma db push
-
-# Seed with sample data
-npm run db:seed
+npm run dev                   # http://localhost:3000
 ```
 
-### 4. Run the Bot
-
-```bash
-# Development mode
-npm run dev
-
-# Production
-npm run build
-npm start
-```
-
-## Bot Commands
+## 🤖 Bot commands
 
 | Command | Access | Description |
 |---------|--------|-------------|
-| `/start` | Everyone | Start bot & register |
+| `/start` | Everyone | Start bot and register |
 | `/help` | Everyone | Show help |
 | `/report` | Admin | Daily payment report |
 | `/monthly` | Admin | Monthly statistics |
-| `/send_report` | Admin | Send report to director |
+| `/send_report` | Admin | Send report to the director |
 
-## Project Structure
+## 🧪 Testing payments
 
-```
-payment_bot/
-├── prisma/
-│   ├── schema.prisma          # Database models
-│   └── seed.ts                # Sample data
-├── src/
-│   ├── bot/
-│   │   ├── handlers/          # Command & event handlers
-│   │   ├── keyboards/         # Reply & inline keyboards
-│   │   ├── middlewares/       # Session management
-│   │   └── index.ts           # Bot factory
-│   ├── services/              # Business logic
-│   ├── repositories/          # Database access
-│   ├── config/                # Environment config
-│   ├── types/                 # TypeScript types
-│   └── index.ts               # Entry point
-├── .env.example
-├── package.json
-└── tsconfig.json
-```
+1. In @BotFather: `/mybots` → your bot → Payments → choose a **test** provider
+2. Put the test provider token in `.env`
+3. Pay with test card `4242 4242 4242 4242`, any future expiry date, any CVC
 
-## Testing Payments
+## 👤 Author
 
-For testing, use Telegram's test payment provider:
-1. In @BotFather, use `/mybots` → select your bot → Payments → Test
-2. Use the test provider token in your `.env`
-3. Test card: `4242 4242 4242 4242`, any future expiry, any CVC
+**Farruxjon Yusupjanov**, full-stack developer · [GitHub](https://github.com/Farruxjon-CODER)
 
 ## License
 

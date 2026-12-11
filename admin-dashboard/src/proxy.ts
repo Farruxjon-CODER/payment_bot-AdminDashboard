@@ -1,19 +1,23 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
-export function proxy(request: NextRequest) {
-  const session = request.cookies.get("admin_session");
+export async function proxy(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const isLoggedIn = (await verifySessionToken(token)) !== null;
   const { pathname } = request.nextUrl;
 
   const isLoginPage = pathname === "/login";
 
-  // If user is NOT logged in and trying to access a protected route
-  if (!session && !isLoginPage) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  // Not logged in (or forged / expired cookie) and trying to access a protected route
+  if (!isLoggedIn && !isLoginPage) {
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    if (token) response.cookies.delete(SESSION_COOKIE);
+    return response;
   }
 
-  // If user is already logged in and trying to access the login page
-  if (session && isLoginPage) {
+  // Already logged in and trying to access the login page
+  if (isLoggedIn && isLoginPage) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

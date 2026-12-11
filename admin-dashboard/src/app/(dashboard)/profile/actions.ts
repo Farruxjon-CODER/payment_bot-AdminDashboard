@@ -1,28 +1,37 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 import { revalidatePath } from "next/cache";
 
 export async function updateAdminCredentials(data: {
-  id: number;
   phone: string;
   password: string;
 }) {
-  // Strict Validation: Numeric, max 8 digits
-  const passwordRegex = /^\d{1,8}$/;
-  if (!passwordRegex.test(data.password)) {
+  // Always update the logged-in admin, never an id sent by the browser
+  const admin = await requireAdmin();
+
+  const phone = data.phone.trim();
+  if (!/^\d{9,15}$/.test(phone)) {
+    return { success: false, error: "Telefon raqam noto'g'ri formatda." };
+  }
+
+  // Empty password = keep the current one
+  const newPassword = data.password;
+  if (newPassword && newPassword.length < 8) {
     return {
       success: false,
-      error: "Parol faqat raqamlardan iborat va maksimal 8 ta belgi bo'lishi kerak.",
+      error: "Parol kamida 8 ta belgidan iborat bo'lishi kerak.",
     };
   }
 
   try {
     await db.admin.update({
-      where: { id: data.id },
+      where: { id: admin.id },
       data: {
-        phone: data.phone,
-        password: data.password,
+        phone,
+        ...(newPassword ? { password: await hashPassword(newPassword) } : {}),
       },
     });
 

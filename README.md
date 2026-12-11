@@ -30,6 +30,7 @@ Both apps share one PostgreSQL database through Prisma.
 - 📚 Courses and groups management
 - 💳 Payment history
 - 🔴 Top-debtor list
+- 🔒 Secure admin login (hashed passwords, signed sessions)
 - 🌗 Light / dark theme, global search
 - 📥 Student data import from Excel
 
@@ -102,9 +103,24 @@ npm start
 ```bash
 cd admin-dashboard
 npm install
+cp .env.example .env          # DATABASE_URL, SESSION_SECRET, ADMIN_PHONE, ADMIN_PASSWORD
 npx prisma generate
+npx prisma db seed            # creates the first admin account
 npm run dev                   # http://localhost:3000
 ```
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | Same PostgreSQL database as the bot |
+| `SESSION_SECRET` | Random string (32+ characters) used to sign session cookies |
+| `ADMIN_PHONE` / `ADMIN_PASSWORD` | First admin account created by the seed |
+
+### 🔒 Security
+
+- Admin passwords are hashed with **scrypt** (Node.js `crypto`); old plain-text passwords are re-hashed automatically on the next login.
+- Sessions are **HMAC-signed**, HTTP-only cookies with a 7-day expiry, verified in the Next.js proxy.
+- Every server action checks the session again before touching the database.
+- No credentials are stored in the repository: everything comes from `.env`.
 
 ## 🤖 Bot commands
 

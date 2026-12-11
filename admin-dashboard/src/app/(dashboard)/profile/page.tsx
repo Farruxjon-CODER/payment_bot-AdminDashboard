@@ -1,18 +1,10 @@
-import { db } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getCurrentAdmin } from "@/lib/auth";
 import { ProfileForm } from "./client";
 
 export default async function ProfilePage() {
-  // Try to find the first admin. If not exists, we'll create a default one for the purpose of this demonstration.
-  let admin = await db.admin.findFirst();
-
-  if (!admin) {
-    admin = await db.admin.create({
-      data: {
-        phone: "998901234567",
-        password: "123",
-      },
-    });
-  }
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/login");
 
   return (
     <div className="space-y-6 max-w-2xl">

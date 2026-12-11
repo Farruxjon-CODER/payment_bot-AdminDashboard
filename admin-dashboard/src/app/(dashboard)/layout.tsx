@@ -1,25 +1,14 @@
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
-import { cookies } from "next/headers";
-import { db } from "@/lib/db";
+import { getCurrentAdmin } from "@/lib/auth";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const sessionId = cookieStore.get("admin_session")?.value;
-  
-  let adminPhone = "Admin";
-  if (sessionId) {
-    const admin = await db.admin.findUnique({
-      where: { id: parseInt(sessionId) }
-    });
-    if (admin) {
-      adminPhone = admin.phone;
-    }
-  }
+  const admin = await getCurrentAdmin();
+  const adminPhone = admin?.phone ?? "Admin";
 
   return (
     <div className="h-full relative">

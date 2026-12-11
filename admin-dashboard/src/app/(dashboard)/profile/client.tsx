@@ -10,24 +10,24 @@ import { toast } from "sonner";
 export function ProfileForm({
   admin,
 }: {
-  admin: { id: number; phone: string; password: string };
+  admin: { phone: string };
 }) {
   const [isPending, startTransition] = useTransition();
   const [phone, setPhone] = useState(admin.phone);
-  const [password, setPassword] = useState(admin.password);
+  const [password, setPassword] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     startTransition(async () => {
       const result = await updateAdminCredentials({
-        id: admin.id,
         phone,
         password,
       });
 
       if (result.success) {
         toast.success("Profil ma'lumotlari muvaffaqiyatli saqlandi!");
+        setPassword("");
       } else {
         toast.error(result.error);
       }
@@ -49,14 +49,14 @@ export function ProfileForm({
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="password">Parol (Faqat raqamlar, max 8 ta)</Label>
+          <Label htmlFor="password">{"Yangi parol (kamida 8 ta belgi; o'zgartirmaslik uchun bo'sh qoldiring)"}</Label>
           <Input
             id="password"
             type="password"
-            placeholder="12345678"
+            placeholder="••••••••"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required
           />
         </div>
       </div>

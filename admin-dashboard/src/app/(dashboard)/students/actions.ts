@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 export async function updateStudentAction(
@@ -8,6 +9,7 @@ export async function updateStudentAction(
   originalFullName: string,
   formData: FormData
 ) {
+  await requireAdmin();
   try {
     const fullName = formData.get("fullName") as string;
     const phone = formData.get("phone") as string;

@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 // ─── Create Group ────────────────────────────────────────────────────
@@ -11,6 +12,7 @@ export async function createGroup(data: {
   endTime: string;
   monthlyFee: number;
 }) {
+  await requireAdmin();
   await db.group.create({
     data: {
       name: data.name,
@@ -34,6 +36,7 @@ export async function updateGroup(
     endTime: string;
   }
 ) {
+  await requireAdmin();
   await db.group.update({
     where: { id },
     data: {

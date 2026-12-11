@@ -1,12 +1,19 @@
 import { PrismaClient } from "@prisma/client";
+import { hashPassword } from "../src/lib/password";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("🌱 Starting seed...");
 
-  const phone = "998777405717";
-  const password = "12345678"; // Plain text as per action requirement
+  const phone = process.env.ADMIN_PHONE;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!phone || !password || password.length < 8) {
+    throw new Error(
+      "Set ADMIN_PHONE and ADMIN_PASSWORD (min 8 characters) in .env before seeding."
+    );
+  }
 
   // Check if admin already exists
   const existingAdmin = await prisma.admin.findUnique({
@@ -19,7 +26,7 @@ async function main() {
     await prisma.admin.create({
       data: {
         phone,
-        password,
+        password: await hashPassword(password),
       },
     });
     console.log(`✅ Successfully created default Admin (Phone: ${phone})`);
